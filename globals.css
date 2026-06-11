@@ -1,0 +1,203 @@
+import { useState } from "react";
+import { Play, Youtube } from "lucide-react";
+
+const videoCategories = [
+  {
+    id: "basics",
+    label: "Básico",
+    color: "#00d4ff",
+    videos: [
+      { title: "Como Usar Boost Eficientemente", channel: "SunlessKhan", duration: "12:34", thumb: "https://images.unsplash.com/photo-1633545495735-25df17fb9f31?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Guia Completo de Posicionamento", channel: "JohnnyBoi_i", duration: "18:22", thumb: "https://images.unsplash.com/photo-1612452130691-67961066861d?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Domínio do Half Flip", channel: "Wayton", duration: "8:15", thumb: "https://images.unsplash.com/photo-1633545486613-feaf749f7805?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+    ],
+  },
+  {
+    id: "intermediate",
+    label: "Intermediário",
+    color: "#ff6b00",
+    videos: [
+      { title: "Air Dribble Tutorial Completo", channel: "amustycow", duration: "15:48", thumb: "https://images.unsplash.com/photo-1758410473619-c204b1bcf13a?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Ground Dribble e Flicks", channel: "Lethamyr", duration: "21:33", thumb: "https://images.unsplash.com/photo-1623346483743-b968a27ed34c?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Musty Flick Tutorial", channel: "amustycow", duration: "10:05", thumb: "https://images.unsplash.com/photo-1645400379459-f6fd3d963fd4?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+    ],
+  },
+  {
+    id: "advanced",
+    label: "Avançado",
+    color: "#8b3dff",
+    videos: [
+      { title: "Flip Reset Masterclass", channel: "Wayton", duration: "25:17", thumb: "https://images.unsplash.com/photo-1779493015876-bf5fe2477b34?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Ceiling Shot Guia Definitivo", channel: "Lethamyr", duration: "14:52", thumb: "https://images.unsplash.com/photo-1635832601331-74cd0be37cdf?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Double Tap Tutorial Pro", channel: "SunlessKhan", duration: "16:40", thumb: "https://images.unsplash.com/photo-1774986435886-81b25b2da50e?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+    ],
+  },
+  {
+    id: "strategy",
+    label: "Estratégias",
+    color: "#00ff88",
+    videos: [
+      { title: "Rotações 3v3 Profissionais", channel: "JohnnyBoi_i", duration: "19:30", thumb: "https://images.unsplash.com/photo-1613713568305-8da2fc04f168?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Como Analisar seus Replays", channel: "SunlessKhan", duration: "22:10", thumb: "https://images.unsplash.com/photo-1759709690954-8cd33574f022?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+      { title: "Defense e Shadow Defense", channel: "Lethamyr", duration: "13:25", thumb: "https://images.unsplash.com/photo-1759701546957-0ac6e568bd9a?w=480&h=270&fit=crop&auto=format", ytId: "dQw4w9WgXcQ" },
+    ],
+  },
+];
+
+export function Videos() {
+  const [activeCategory, setActiveCategory] = useState("basics");
+
+  const cat = videoCategories.find((c) => c.id === activeCategory)!;
+
+  return (
+    <section id="videos" style={{ padding: "100px 0", background: "#0a0f1e" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#ff6b00", letterSpacing: "0.15em", display: "block", marginBottom: 12 }}>
+            10 — VÍDEOS
+          </span>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 800, color: "#e8eaf0", letterSpacing: "-0.02em", marginBottom: 16 }}>
+            TUTORIAIS EM VÍDEO
+          </h2>
+          <p style={{ color: "#7a8aaa", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            Os melhores vídeos educacionais do YouTube organizados por nível.
+          </p>
+        </div>
+
+        {/* Category tabs */}
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 48, flexWrap: "wrap" }}>
+          {videoCategories.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setActiveCategory(c.id)}
+              style={{
+                background: activeCategory === c.id ? `${c.color}18` : "rgba(255,255,255,0.03)",
+                border: `2px solid ${activeCategory === c.id ? c.color : "rgba(255,255,255,0.08)"}`,
+                color: activeCategory === c.id ? c.color : "#7a8aaa",
+                borderRadius: 10,
+                padding: "10px 24px",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "var(--font-display)",
+                letterSpacing: "0.05em",
+                transition: "all 0.2s",
+              }}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Video grid */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gap: 24,
+        }}>
+          {cat.videos.map((video, i) => (
+            <a
+              key={i}
+              href={`https://www.youtube.com/watch?v=${video.ytId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "none" }}
+            >
+              <div style={{
+                background: "#0d1220",
+                border: "1px solid rgba(255,255,255,0.06)",
+                borderRadius: 14,
+                overflow: "hidden",
+                transition: "all 0.3s",
+                cursor: "pointer",
+              }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.border = `1px solid ${cat.color}35`;
+                  el.style.transform = "translateY(-4px)";
+                  el.style.boxShadow = `0 12px 40px ${cat.color}15`;
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget as HTMLElement;
+                  el.style.border = "1px solid rgba(255,255,255,0.06)";
+                  el.style.transform = "translateY(0)";
+                  el.style.boxShadow = "none";
+                }}
+              >
+                {/* Thumbnail */}
+                <div style={{ position: "relative", paddingBottom: "56.25%", background: "#1a2035" }}>
+                  <img
+                    src={video.thumb}
+                    alt={video.title}
+                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                  <div style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: "rgba(0,0,0,0.4)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    opacity: 0,
+                    transition: "opacity 0.2s",
+                  }}
+                    className="video-play-overlay"
+                  >
+                    <div style={{
+                      width: 56,
+                      height: 56,
+                      borderRadius: "50%",
+                      background: cat.color,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}>
+                      <Play size={24} color="#080b14" fill="#080b14" />
+                    </div>
+                  </div>
+                  {/* Duration badge */}
+                  <div style={{
+                    position: "absolute",
+                    bottom: 8,
+                    right: 8,
+                    background: "rgba(0,0,0,0.85)",
+                    borderRadius: 4,
+                    padding: "2px 6px",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 11,
+                    color: "#e8eaf0",
+                  }}>
+                    {video.duration}
+                  </div>
+                </div>
+
+                {/* Info */}
+                <div style={{ padding: "16px 18px 18px" }}>
+                  <h4 style={{
+                    fontFamily: "var(--font-body)",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "#e8eaf0",
+                    lineHeight: 1.4,
+                    marginBottom: 8,
+                  }}>
+                    {video.title}
+                  </h4>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <Youtube size={13} color="#ff0000" />
+                    <span style={{ fontSize: 12, color: "#7a8aaa" }}>{video.channel}</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <style>{`
+        a:hover .video-play-overlay { opacity: 1 !important; }
+      `}</style>
+    </section>
+  );
+}

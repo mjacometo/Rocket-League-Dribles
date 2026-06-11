@@ -1,0 +1,260 @@
+import { Trophy, Globe, Star } from "lucide-react";
+
+const IMG_1 = "https://images.unsplash.com/photo-1759701546957-0ac6e568bd9a?w=400&h=400&fit=crop&auto=format";
+const IMG_2 = "https://images.unsplash.com/photo-1581397867105-8c988bd747e6?w=400&h=400&fit=crop&auto=format";
+const IMG_3 = "https://images.unsplash.com/photo-1759709690954-8cd33574f022?w=400&h=400&fit=crop&auto=format";
+const IMG_4 = "https://images.unsplash.com/photo-1759701547344-211fd0d0410d?w=400&h=400&fit=crop&auto=format";
+const IMG_5 = "https://images.unsplash.com/photo-1777412915931-ab39aa5d9f29?w=400&h=400&fit=crop&auto=format";
+
+const pros = [
+  {
+    name: "Zen",
+    team: "NRG",
+    region: "América do Norte",
+    flag: "🇺🇸",
+    color: "#00d4ff",
+    img: IMG_1,
+    rank: "SSL",
+    style: "Air dribbles e mecânicas aéreas. Considerado o mecânico mais criativo da história do jogo.",
+    achievements: ["RLCS World Champion 2022", "3× RLCS Champion", "Mecânico mais criativo do NA"],
+    mechanics: ["Air Dribble", "Flip Reset", "Ceiling Shot", "Musty Flick"],
+    rating: 99,
+  },
+  {
+    name: "M0nkey M00n",
+    team: "Vitality",
+    region: "Europa",
+    flag: "🇫🇷",
+    color: "#8b3dff",
+    img: IMG_2,
+    rank: "SSL",
+    style: "Jogo agressivo com mecânicas de clutch. Um dos primeiros jogadores a popularizar o speed flip e double tap.",
+    achievements: ["RLCS World Champion 2023", "RLCS EU Champion × 4", "Melhor clutch player do mundo"],
+    mechanics: ["Speed Flip", "Double Tap", "Air Dribble", "Power Shot"],
+    rating: 99,
+  },
+  {
+    name: "Vatira",
+    team: "Karmine Corp",
+    region: "Europa",
+    flag: "🇫🇷",
+    color: "#ff6b00",
+    img: IMG_3,
+    rank: "SSL",
+    style: "Posicionamento impecável e tomada de decisão. Raramente comete erros, extremamente consistente.",
+    achievements: ["RLCS EU Champion 2021", "Finalist Mundial 2021", "Menor jogador a chegar ao nível pro"],
+    mechanics: ["Fast Aerial", "Half Flip", "Positioning", "Wave Dash"],
+    rating: 98,
+  },
+  {
+    name: "BeastMode",
+    team: "Cloud9",
+    region: "América do Norte",
+    flag: "🇺🇸",
+    color: "#00ff88",
+    img: IMG_4,
+    rank: "SSL",
+    style: "Mecânicas de suporte e defesa. Joker confiável que mantém a equipe estável em momentos críticos.",
+    achievements: ["RLCS NA Champion × 3", "Worlds Finalist 2022", "Melhor suporte do NA"],
+    mechanics: ["Shadow Defense", "Net Defense", "Boost Management", "Pinch"],
+    rating: 97,
+  },
+  {
+    name: "Daniel",
+    team: "FURIA",
+    region: "Brasil",
+    flag: "🇧🇷",
+    color: "#ffcc00",
+    img: IMG_5,
+    rank: "SSL",
+    style: "Representante máximo do Brasil no cenário mundial. Estilo criativo e agressivo que mistura mecânica latina com rotações europeias.",
+    achievements: ["RLCS SAM Champion 2023", "Melhor BR de todos os tempos", "Representante FURIA Esports"],
+    mechanics: ["Air Dribble", "Flip Reset", "Musty Flick", "Speed Flip"],
+    rating: 96,
+  },
+];
+
+export function ProPlayers() {
+  return (
+    <section id="pros" style={{ padding: "100px 0", background: "linear-gradient(180deg, #0a0f1e 0%, #080b14 100%)" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#ffcc00", letterSpacing: "0.15em", display: "block", marginBottom: 12 }}>
+            09 — PROFISSIONAIS
+          </span>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 800, color: "#e8eaf0", letterSpacing: "-0.02em", marginBottom: 16 }}>
+            JOGADORES DE ELITE
+          </h2>
+          <p style={{ color: "#7a8aaa", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            Os melhores jogadores do mundo. Aprenda com quem define o meta do jogo.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+          gap: 24,
+        }}>
+          {pros.map((pro) => (
+            <div
+              key={pro.name}
+              style={{
+                background: "#0d1220",
+                border: `1px solid rgba(255,255,255,0.06)`,
+                borderRadius: 20,
+                overflow: "hidden",
+                transition: "all 0.3s",
+                position: "relative",
+              }}
+              onMouseEnter={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.border = `1px solid ${pro.color}35`;
+                el.style.boxShadow = `0 8px 40px ${pro.color}15`;
+              }}
+              onMouseLeave={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                el.style.border = "1px solid rgba(255,255,255,0.06)";
+                el.style.boxShadow = "none";
+              }}
+            >
+              {/* Banner */}
+              <div style={{
+                height: 80,
+                background: `linear-gradient(135deg, ${pro.color}40 0%, rgba(8,11,20,0.8) 100%)`,
+                position: "relative",
+              }}>
+                <div style={{
+                  position: "absolute",
+                  top: 12,
+                  right: 16,
+                  fontFamily: "var(--font-display)",
+                  fontSize: 11,
+                  color: pro.color,
+                  background: `${pro.color}18`,
+                  border: `1px solid ${pro.color}35`,
+                  borderRadius: 6,
+                  padding: "3px 10px",
+                  letterSpacing: "0.08em",
+                }}>
+                  {pro.team}
+                </div>
+                <div style={{
+                  position: "absolute",
+                  top: 12,
+                  left: 16,
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  color: "#7a8aaa",
+                }}>
+                  {pro.flag} {pro.region}
+                </div>
+              </div>
+
+              {/* Avatar */}
+              <div style={{
+                position: "relative",
+                padding: "0 24px",
+                marginTop: -36,
+                marginBottom: 0,
+              }}>
+                <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+                  <div style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: "50%",
+                    border: `3px solid ${pro.color}`,
+                    overflow: "hidden",
+                    boxShadow: `0 0 20px ${pro.color}40`,
+                    background: "#1a2035",
+                  }}>
+                    <img src={pro.img} alt={pro.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  </div>
+                  <div style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    marginBottom: 8,
+                  }}>
+                    <div style={{
+                      fontFamily: "var(--font-display)",
+                      fontSize: 24,
+                      fontWeight: 900,
+                      color: pro.color,
+                    }}>{pro.rating}</div>
+                    <div style={{ fontSize: 11, color: "#7a8aaa" }}>/ 100</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Info */}
+              <div style={{ padding: "16px 24px 24px" }}>
+                <h3 style={{
+                  fontFamily: "var(--font-display)",
+                  fontSize: 22,
+                  fontWeight: 800,
+                  color: "#e8eaf0",
+                  letterSpacing: "0.03em",
+                  marginBottom: 4,
+                }}>
+                  {pro.name}
+                </h3>
+                <div style={{
+                  display: "inline-block",
+                  background: `${pro.color}15`,
+                  border: `1px solid ${pro.color}30`,
+                  borderRadius: 4,
+                  padding: "2px 8px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  color: pro.color,
+                  marginBottom: 16,
+                }}>
+                  {pro.rank}
+                </div>
+                <p style={{ color: "#7a8aaa", fontSize: 13, lineHeight: 1.7, marginBottom: 20 }}>
+                  {pro.style}
+                </p>
+
+                {/* Achievements */}
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: pro.color, letterSpacing: "0.1em", marginBottom: 8 }}>
+                    🏆 CONQUISTAS
+                  </div>
+                  {pro.achievements.map((a, i) => (
+                    <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 6 }}>
+                      <Trophy size={11} color={pro.color} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <span style={{ fontSize: 12, color: "#9aa8c0" }}>{a}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Mechanics */}
+                <div>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: pro.color, letterSpacing: "0.1em", marginBottom: 8 }}>
+                    ⚡ MECÂNICAS FAVORITAS
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {pro.mechanics.map((m) => (
+                      <span key={m} style={{
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        borderRadius: 6,
+                        padding: "3px 10px",
+                        fontSize: 11,
+                        color: "#7a8aaa",
+                        fontFamily: "var(--font-mono)",
+                      }}>
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

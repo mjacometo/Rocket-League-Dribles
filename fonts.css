@@ -1,0 +1,269 @@
+import { useState } from "react";
+import { Shield, Swords, Users, ChevronRight } from "lucide-react";
+
+const strategies = [
+  {
+    id: "1v1",
+    name: "1v1 — Duelo",
+    icon: <Swords size={20} />,
+    color: "#ff6b00",
+    concepts: [
+      { title: "Leitura do Oponente", desc: "Em 1v1, ler o adversário é tudo. Observe se ele vai tentar dribble, chute direto ou shot fakeado. Use a câmera livre para ver o adversário mesmo quando não está de frente." },
+      { title: "Fake Challenges", desc: "Simule que vai entrar para o desafio (challenge), mas recue na última fração de segundo. Isso faz o adversário cometer erros de leitura e soltar a bola em posição ruim." },
+      { title: "Posicionamento de Goleiro", desc: "No 1v1 você é atacante E goleiro. Nunca avance muito sem ter boost e posição para voltar. A regra de ouro: se comprometer, comprometa-se totalmente." },
+      { title: "Boost Starvation", desc: "Negar o boost do adversário é uma das estratégias mais poderosas no 1v1. Pegue os pads grandes antes que ele chegue, especialmente nos cantos próximos ao gol dele." },
+    ],
+  },
+  {
+    id: "2v2",
+    name: "2v2 — Duplas",
+    icon: <Users size={20} />,
+    color: "#8b3dff",
+    concepts: [
+      { title: "Rotação Básica", desc: "Player 1 ataca → cai para trás. Player 2 estava atrás → assume ataque. O time sempre tem alguém na frente e alguém cobrindo. NUNCA dois jogadores juntos na bola." },
+      { title: "Comunicação", desc: "Callouts simples fazem a diferença: 'I got it' (eu vou), 'You got it' (você vai), 'Centering' (centralizando), 'Shoot!' (chuta). Clareza evita colisões de time." },
+      { title: "Shadow Defense", desc: "Quando o adversário tem a bola na sua metade, não desafie — recue mantendo-se entre a bola e o gol. Espere o erro ou o momento certo para pressionar." },
+      { title: "Wall Plays", desc: "No 2v2, jogadas pela parede são muito efetivas. Um jogador lança a bola na parede, o parceiro posiciona-se para o rebote. O adversário tem dificuldade de defender os dois ao mesmo tempo." },
+    ],
+  },
+  {
+    id: "3v3",
+    name: "3v3 — Padrão",
+    icon: <Users size={20} />,
+    color: "#00d4ff",
+    concepts: [
+      { title: "Rotação em Triângulo", desc: "Os 3 jogadores devem sempre formar um triângulo. Primeiro homem pressiona, segundo aguarda oportunidade, terceiro fica na defesa. Quando o 1st recua, o 2nd vira 1st e assim por diante." },
+      { title: "Kickoff Estratégico", desc: "No kickoff de 3v3, o jogo standard é: player 1 vai para a bola, player 2 vai para o boost grande diagonal, player 3 fica no gol. Variações como fakes e boosts alternados confundem o adversário." },
+      { title: "Boost Management em Equipe", desc: "Coordene quem pega qual boost. O terceiro homem deve coletar os pads grandes enquanto recua, garantindo que o time nunca fique sem boost coletivamente." },
+      { title: "Net Defense", desc: "Quando o time inteiro precisa defender, dois jogadores ficam em posição de bloqueio e um age como último recurso no gol. Evite todos saírem ao mesmo tempo." },
+    ],
+  },
+  {
+    id: "kickoffs",
+    name: "Kickoffs",
+    icon: <Swords size={20} />,
+    color: "#ffcc00",
+    concepts: [
+      { title: "Speed Flip Kickoff", desc: "O kickoff mais rápido. Flip diagonal + air roll garante você chegar na bola antes do adversário. Use sempre quando possível — dá vantagem de reação ao time." },
+      { title: "Fake Kickoff", desc: "Você vai para o kickoff mas para bruscamente antes de tocar a bola. O adversário bate na bola sem controle e você aproveita o rebote. Muito efetivo mas arriscado se mal executado." },
+      { title: "Boost Kickoff", desc: "Um jogador vai para a bola, outro vai para o boost grande diagonal. O jogador com boost pode ajudar ou fazer pressão imediata após o kickoff." },
+      { title: "50/50 e Rotação", desc: "Após um 50/50 de kickoff, o jogador que foi para a bola deve avaliar: se a bola foi para o lado da equipe, persiga. Se foi para o lado adversário, recue imediatamente. O parceiro assume a continuação." },
+    ],
+  },
+  {
+    id: "defense",
+    name: "Defesa Avançada",
+    icon: <Shield size={20} />,
+    color: "#00ff88",
+    concepts: [
+      { title: "Shadow Defense", desc: "Mantém-se entre a bola e o gol sem fazer desafio. O objetivo é forçar o atacante para longe do centro, bloquear ângulos de chute e esperar o erro. Requer paciência e leitura de jogo." },
+      { title: "Bump Defense", desc: "Quando o adversário tem a bola e você não consegue chegar antes, tente dar bump (bater com o carro) no adversário para tirar a bola dele, mesmo sem bola contact direto." },
+      { title: "Demo Defense", desc: "Em situações desesperadas, demolir um adversário (bater em alta velocidade) elimina uma ameaça por 3 segundos. Estratégico mas arriscado — não deixe sua defesa exposta." },
+      { title: "Pressão no Boost", desc: "Negar boost adversário é defesa proativa. Fique pelos cantos e pads grandes do campo adversário para mantê-los com baixo boost, reduzindo suas opções de ataque." },
+    ],
+  },
+];
+
+function FieldDiagram({ type }: { type: string }) {
+  return (
+    <svg viewBox="0 0 200 140" style={{ width: "100%", maxWidth: 300, display: "block", margin: "0 auto" }}>
+      {/* Field */}
+      <rect x="8" y="8" width="184" height="124" rx="6" fill="rgba(0,212,255,0.04)" stroke="rgba(0,212,255,0.2)" strokeWidth="1" />
+      {/* Center line */}
+      <line x1="8" y1="70" x2="192" y2="70" stroke="rgba(0,212,255,0.15)" strokeWidth="1" strokeDasharray="4,4" />
+      {/* Center circle */}
+      <circle cx="100" cy="70" r="22" fill="none" stroke="rgba(0,212,255,0.12)" strokeWidth="1" />
+      {/* Goals */}
+      <rect x="80" y="8" width="40" height="10" rx="2" fill="rgba(0,212,255,0.12)" stroke="rgba(0,212,255,0.3)" strokeWidth="0.8" />
+      <rect x="80" y="122" width="40" height="10" rx="2" fill="rgba(255,107,0,0.12)" stroke="rgba(255,107,0,0.3)" strokeWidth="0.8" />
+      {/* Ball */}
+      <circle cx="100" cy="50" r="5" fill="white" opacity="0.9" />
+
+      {type === "1v1" && <>
+        <circle cx="100" cy="95" r="8" fill="#ff6b00" opacity="0.85" />
+        <text x="100" y="95.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "6px", fill: "#080b14", fontWeight: "bold" }}>P1</text>
+        <circle cx="100" cy="45" r="8" fill="rgba(139,61,255,0.6)" opacity="0.85" />
+        <text x="100" y="45.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "6px", fill: "white", fontWeight: "bold" }}>OPP</text>
+      </>}
+
+      {type === "2v2" && <>
+        <circle cx="80" cy="95" r="8" fill="#8b3dff" opacity="0.85" />
+        <text x="80" y="95.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "6px", fill: "white", fontWeight: "bold" }}>1st</text>
+        <circle cx="120" cy="110" r="8" fill="#8b3dff" opacity="0.85" />
+        <text x="120" y="110.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "6px", fill: "white", fontWeight: "bold" }}>2nd</text>
+        {/* Rotation arrow */}
+        <path d="M 95 95 Q 70 100 75 110" stroke="#8b3dff" strokeWidth="1" fill="none" strokeDasharray="3,2" markerEnd="url(#arr)" opacity="0.6" />
+      </>}
+
+      {type === "3v3" && <>
+        <circle cx="100" cy="80" r="7" fill="#00d4ff" opacity="0.9" />
+        <text x="100" y="80.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>1st</text>
+        <circle cx="70" cy="100" r="7" fill="#00d4ff" opacity="0.75" />
+        <text x="70" y="100.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>2nd</text>
+        <circle cx="130" cy="110" r="7" fill="#00d4ff" opacity="0.6" />
+        <text x="130" y="110.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>3rd</text>
+        {/* Triangle */}
+        <line x1="100" y1="80" x2="70" y2="100" stroke="rgba(0,212,255,0.3)" strokeWidth="0.8" strokeDasharray="3,2" />
+        <line x1="70" y1="100" x2="130" y2="110" stroke="rgba(0,212,255,0.3)" strokeWidth="0.8" strokeDasharray="3,2" />
+        <line x1="130" y1="110" x2="100" y2="80" stroke="rgba(0,212,255,0.3)" strokeWidth="0.8" strokeDasharray="3,2" />
+      </>}
+
+      {(type === "kickoffs" || type === "defense") && <>
+        <circle cx="100" cy="70" r="7" fill="#ffcc00" opacity="0.9" />
+        <text x="100" y="70.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>KO</text>
+        <circle cx="60" cy="110" r="7" fill="#ffcc00" opacity="0.6" />
+        <text x="60" y="110.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>B</text>
+        <circle cx="140" cy="120" r="7" fill="#ffcc00" opacity="0.4" />
+        <text x="140" y="120.5" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: "5px", fill: "#080b14", fontWeight: "bold" }}>G</text>
+      </>}
+    </svg>
+  );
+}
+
+export function Strategies() {
+  const [active, setActive] = useState(0);
+  const strat = strategies[active];
+
+  return (
+    <section id="strategies" style={{ padding: "100px 0", background: "#080b14" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#8b3dff", letterSpacing: "0.15em", display: "block", marginBottom: 12 }}>
+            08 — ESTRATÉGIAS
+          </span>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 800, color: "#e8eaf0", letterSpacing: "-0.02em", marginBottom: 16 }}>
+            TÁTICAS DE JOGO
+          </h2>
+          <p style={{ color: "#7a8aaa", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            Estratégias testadas por jogadores profissionais para dominar cada modo de jogo.
+          </p>
+        </div>
+
+        {/* Nav tabs */}
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginBottom: 48, flexWrap: "wrap" }}>
+          {strategies.map((s, i) => (
+            <button
+              key={s.id}
+              onClick={() => setActive(i)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                background: active === i ? `${s.color}18` : "rgba(255,255,255,0.03)",
+                border: `2px solid ${active === i ? s.color : "rgba(255,255,255,0.08)"}`,
+                color: active === i ? s.color : "#7a8aaa",
+                borderRadius: 10,
+                padding: "10px 18px",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "var(--font-display)",
+                letterSpacing: "0.04em",
+                transition: "all 0.2s",
+              }}
+            >
+              {s.icon}
+              {s.name.split("—")[0].trim()}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 32 }} className="rl-grid-cols-1">
+          {/* Diagram */}
+          <div>
+            <div style={{
+              background: "#0d1220",
+              border: `1px solid ${strat.color}20`,
+              borderRadius: 16,
+              padding: 28,
+              marginBottom: 20,
+            }}>
+              <div style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10,
+                color: strat.color,
+                letterSpacing: "0.1em",
+                marginBottom: 20,
+                textAlign: "center",
+              }}>
+                DIAGRAMA TÁTICO
+              </div>
+              <FieldDiagram type={strat.id} />
+            </div>
+            <div style={{
+              background: "#0d1220",
+              border: `1px solid ${strat.color}15`,
+              borderRadius: 12,
+              padding: 20,
+            }}>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: strat.color, marginBottom: 10 }}>
+                MODO: {strat.name}
+              </div>
+              <p style={{ color: "#7a8aaa", fontSize: 13, lineHeight: 1.7 }}>
+                {strat.id === "1v1" && "Cada decisão é 100% sua. Sem parceiro, sem culpa compartilhada. O 1v1 expõe todos os gaps mecânicos e de leitura de jogo."}
+                {strat.id === "2v2" && "Comunicação vale mais que mecânica. Duplas sincronizadas superam individualmente mecânicos superiores regularmente."}
+                {strat.id === "3v3" && "O modo oficial do cenário competitivo. Rotações corretas e cobertura de boost determinam quem ganha."}
+                {strat.id === "kickoffs" && "O kickoff é o primeiro duelo de cada jogada. Ganhar kickoffs dá vantagem posicional imediata."}
+                {strat.id === "defense" && "A melhor defesa é não precisar defender. Mas quando precisar, execute com precisão."}
+              </p>
+            </div>
+          </div>
+
+          {/* Concepts */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {strat.concepts.map((concept, i) => (
+              <div key={i} style={{
+                background: "#0d1220",
+                border: `1px solid ${strat.color}15`,
+                borderLeft: `3px solid ${strat.color}`,
+                borderRadius: 12,
+                padding: 22,
+                display: "flex",
+                gap: 16,
+              }}>
+                <div style={{
+                  minWidth: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  background: `${strat.color}18`,
+                  border: `1px solid ${strat.color}40`,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 12,
+                  color: strat.color,
+                  fontWeight: 700,
+                }}>
+                  {i + 1}
+                </div>
+                <div>
+                  <h4 style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 15,
+                    fontWeight: 700,
+                    color: "#e8eaf0",
+                    letterSpacing: "0.02em",
+                    marginBottom: 8,
+                  }}>
+                    {concept.title}
+                  </h4>
+                  <p style={{ color: "#7a8aaa", fontSize: 14, lineHeight: 1.7 }}>
+                    {concept.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 900px) {
+          .rl-grid-cols-1 { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </section>
+  );
+}

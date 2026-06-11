@@ -1,0 +1,484 @@
+import { useState } from "react";
+import { CheckCircle, XCircle, Trophy, RotateCcw, Download, ChevronRight } from "lucide-react";
+
+const questions = [
+  {
+    question: "O que é o Fast Aerial no Rocket League?",
+    options: [
+      "Um chute rápido no chão",
+      "Uma técnica de subida rápida usando dois saltos e boost em timing específico",
+      "Um tipo de kickoff",
+      "Uma técnica de defesa aérea",
+    ],
+    correct: 1,
+    explanation: "O Fast Aerial usa o timing: Jump → Boost → Jump novamente (antes de começar a cair) para subir muito mais rápido que o aerial normal.",
+  },
+  {
+    question: "Qual é a função do 'Terceiro Homem' em uma rotação de 3v3?",
+    options: [
+      "Marcar o gol",
+      "Fazer pressão no adversário",
+      "Cobrir a defesa e coletar boost grande enquanto recua",
+      "Realizar kickoffs",
+    ],
+    correct: 2,
+    explanation: "O 3rd Man é o último recurso defensivo. Deve nunca comprometer-se na bola se os outros dois já estão, e coletar boost no retorno.",
+  },
+  {
+    question: "O que acontece quando você executa um Flip Reset?",
+    options: [
+      "O carro explode e você é eliminado",
+      "O carro para no ar instantaneamente",
+      "Você ganha um novo flip ao tocar a bola com todos os 4 pneus no ar",
+      "A bola é automaticamente chutada para o gol",
+    ],
+    correct: 2,
+    explanation: "O Flip Reset reseta sua capacidade de fazer flip ao tocar a bola com todos os 4 pneus simultaneamente em pleno voo.",
+  },
+  {
+    question: "Qual mecânica é usada para mudar de direção rapidamente sem perder velocidade?",
+    options: [
+      "Powershot",
+      "Half Flip",
+      "Air Dribble",
+      "Ceiling Shot",
+    ],
+    correct: 1,
+    explanation: "O Half Flip (Jump → Flip traseiro → Air Roll) permite inverter a direção do carro em muito menos tempo que uma curva normal, sendo essencial para retorno defensivo.",
+  },
+  {
+    question: "O que é 'Boost Starvation' no contexto competitivo?",
+    options: [
+      "Ficar sem boost acidentalmente",
+      "Estratégia de negar os pads de boost ao adversário para reduzir suas opções",
+      "Uma técnica de movimentação sem boost",
+      "Um bug do jogo",
+    ],
+    correct: 1,
+    explanation: "Boost Starvation é uma estratégia de alto nível onde você coletamente mantém o adversário com pouco boost, limitando sua capacidade de fazer jogadas agressivas.",
+  },
+  {
+    question: "Em que ranking o MMR oculto começa a ter maior impacto no matchmaking?",
+    options: [
+      "Bronze",
+      "Platina",
+      "Diamante",
+      "Grand Champion",
+    ],
+    correct: 2,
+    explanation: "No Diamante em diante, o matchmaking fica muito mais granular e o MMR real (oculto) tem peso maior para garantir partidas equilibradas entre jogadores de habilidade similar.",
+  },
+  {
+    question: "Quem criou a mecânica conhecida como 'Musty Flick'?",
+    options: [
+      "Jstn",
+      "Kuxir97",
+      "amustycow",
+      "Sunlesskhan",
+    ],
+    correct: 2,
+    explanation: "O Musty Flick foi criado e popularizado pelo YouTuber amustycow (Musty), que demonstrou pela primeira vez este flick traseiro com air roll que envia a bola para cima de forma inesperada.",
+  },
+  {
+    question: "O que é 'Shadow Defense'?",
+    options: [
+      "Defender invisível",
+      "Recuar mantendo-se entre a bola e o gol sem fazer desafio direto",
+      "Um tipo de bump",
+      "Defender com o carro girado",
+    ],
+    correct: 1,
+    explanation: "Shadow Defense é uma técnica defensiva onde você recua com o adversário, mantendo-se entre a bola e o gol, forçando o adversário para posições ruins sem se comprometer.",
+  },
+];
+
+type QuizState = "idle" | "playing" | "finished";
+
+export function Quiz() {
+  const [state, setState] = useState<QuizState>("idle");
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<(number | null)[]>(Array(questions.length).fill(null));
+  const [showExplanation, setShowExplanation] = useState(false);
+
+  const score = answers.filter((a, i) => a === questions[i].correct).length;
+  const percentage = Math.round((score / questions.length) * 100);
+
+  const handleSelect = (optionIdx: number) => {
+    if (selected !== null) return;
+    setSelected(optionIdx);
+    setShowExplanation(true);
+    const newAnswers = [...answers];
+    newAnswers[current] = optionIdx;
+    setAnswers(newAnswers);
+  };
+
+  const handleNext = () => {
+    if (current < questions.length - 1) {
+      setCurrent(current + 1);
+      setSelected(null);
+      setShowExplanation(false);
+    } else {
+      setState("finished");
+    }
+  };
+
+  const handleReset = () => {
+    setState("idle");
+    setCurrent(0);
+    setSelected(null);
+    setAnswers(Array(questions.length).fill(null));
+    setShowExplanation(false);
+  };
+
+  const q = questions[current];
+
+  const getCertGrade = () => {
+    if (percentage >= 90) return { label: "Supersonic Legend", color: "#00d4ff", emoji: "👑" };
+    if (percentage >= 75) return { label: "Grand Champion", color: "#ff6b00", emoji: "🔥" };
+    if (percentage >= 60) return { label: "Champion", color: "#8b3dff", emoji: "💎" };
+    if (percentage >= 40) return { label: "Diamante", color: "#29b6f6", emoji: "💠" };
+    return { label: "Continue Treinando", color: "#c0c0c0", emoji: "💪" };
+  };
+
+  return (
+    <section id="quiz" style={{ padding: "100px 0", background: "#080b14" }}>
+      <div style={{ maxWidth: 800, margin: "0 auto", padding: "0 24px" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#00d4ff", letterSpacing: "0.15em", display: "block", marginBottom: 12 }}>
+            11 — QUIZ
+          </span>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 800, color: "#e8eaf0", letterSpacing: "-0.02em", marginBottom: 16 }}>
+            TESTE SEU CONHECIMENTO
+          </h2>
+          <p style={{ color: "#7a8aaa", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            {questions.length} perguntas sobre mecânicas, estratégias e o universo do Rocket League.
+          </p>
+        </div>
+
+        {/* IDLE */}
+        {state === "idle" && (
+          <div style={{
+            background: "#0d1220",
+            border: "1px solid rgba(0,212,255,0.15)",
+            borderRadius: 20,
+            padding: 48,
+            textAlign: "center",
+          }}>
+            <div style={{ fontSize: 64, marginBottom: 24 }}>🎮</div>
+            <h3 style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 800, color: "#e8eaf0", marginBottom: 16 }}>
+              PRONTO PARA O DESAFIO?
+            </h3>
+            <p style={{ color: "#7a8aaa", fontSize: 15, lineHeight: 1.7, marginBottom: 32, maxWidth: 400, margin: "0 auto 32px" }}>
+              {questions.length} perguntas cobrindo fundamentos, mecânicas e estratégias. Complete e ganhe seu certificado!
+            </p>
+            <div style={{ display: "flex", gap: 24, justifyContent: "center", marginBottom: 40 }}>
+              {[
+                { icon: "📝", label: `${questions.length} perguntas` },
+                { icon: "⏱️", label: "Sem tempo limite" },
+                { icon: "🎓", label: "Certificado ao final" },
+              ].map((item) => (
+                <div key={item.label} style={{ textAlign: "center" }}>
+                  <div style={{ fontSize: 24, marginBottom: 6 }}>{item.icon}</div>
+                  <div style={{ fontSize: 12, color: "#7a8aaa" }}>{item.label}</div>
+                </div>
+              ))}
+            </div>
+            <button
+              onClick={() => setState("playing")}
+              style={{
+                background: "linear-gradient(90deg, #00d4ff, #8b3dff)",
+                border: "none",
+                color: "#080b14",
+                cursor: "pointer",
+                padding: "14px 40px",
+                borderRadius: 12,
+                fontSize: 15,
+                fontWeight: 700,
+                fontFamily: "var(--font-display)",
+                letterSpacing: "0.08em",
+                boxShadow: "0 0 32px rgba(0,212,255,0.3)",
+              }}
+            >
+              INICIAR QUIZ
+            </button>
+          </div>
+        )}
+
+        {/* PLAYING */}
+        {state === "playing" && (
+          <div>
+            {/* Progress */}
+            <div style={{ marginBottom: 32 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#7a8aaa" }}>
+                  Questão {current + 1} de {questions.length}
+                </span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#00d4ff" }}>
+                  {answers.filter((a, i) => a !== null && a === questions[i].correct).length} corretas
+                </span>
+              </div>
+              <div style={{ background: "#1a2035", borderRadius: 4, height: 4 }}>
+                <div style={{
+                  width: `${((current + (selected !== null ? 1 : 0)) / questions.length) * 100}%`,
+                  height: "100%",
+                  background: "linear-gradient(90deg, #00d4ff, #8b3dff)",
+                  borderRadius: 4,
+                  transition: "width 0.3s",
+                }} />
+              </div>
+            </div>
+
+            {/* Question */}
+            <div style={{
+              background: "#0d1220",
+              border: "1px solid rgba(0,212,255,0.12)",
+              borderRadius: 20,
+              padding: "36px",
+              marginBottom: 20,
+            }}>
+              <h3 style={{
+                fontFamily: "var(--font-body)",
+                fontSize: 20,
+                fontWeight: 600,
+                color: "#e8eaf0",
+                lineHeight: 1.5,
+                marginBottom: 28,
+              }}>
+                {q.question}
+              </h3>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {q.options.map((option, i) => {
+                  const isCorrect = i === q.correct;
+                  const isSelected = i === selected;
+                  const answered = selected !== null;
+
+                  let borderColor = "rgba(255,255,255,0.08)";
+                  let bg = "rgba(255,255,255,0.02)";
+                  let textColor = "#9aa8c0";
+
+                  if (answered) {
+                    if (isCorrect) {
+                      borderColor = "#00ff88";
+                      bg = "rgba(0,255,136,0.08)";
+                      textColor = "#00ff88";
+                    } else if (isSelected && !isCorrect) {
+                      borderColor = "#ff3366";
+                      bg = "rgba(255,51,102,0.08)";
+                      textColor = "#ff3366";
+                    }
+                  } else if (isSelected) {
+                    borderColor = "#00d4ff";
+                    bg = "rgba(0,212,255,0.08)";
+                    textColor = "#00d4ff";
+                  }
+
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleSelect(i)}
+                      disabled={answered}
+                      style={{
+                        background: bg,
+                        border: `2px solid ${borderColor}`,
+                        borderRadius: 10,
+                        padding: "14px 18px",
+                        textAlign: "left",
+                        cursor: answered ? "default" : "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        transition: "all 0.2s",
+                        color: textColor,
+                      }}
+                    >
+                      <div style={{
+                        minWidth: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: answered && isCorrect ? "#00ff88" : answered && isSelected ? "#ff3366" : "rgba(255,255,255,0.06)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 12,
+                        fontFamily: "var(--font-mono)",
+                        fontWeight: 700,
+                      }}>
+                        {answered && isCorrect
+                          ? <CheckCircle size={16} color="#080b14" />
+                          : answered && isSelected
+                          ? <XCircle size={16} color="white" />
+                          : String.fromCharCode(65 + i)}
+                      </div>
+                      <span style={{ fontSize: 14, fontWeight: 500 }}>{option}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Explanation */}
+              {showExplanation && (
+                <div style={{
+                  marginTop: 20,
+                  background: selected === q.correct ? "rgba(0,255,136,0.05)" : "rgba(255,51,102,0.05)",
+                  border: `1px solid ${selected === q.correct ? "rgba(0,255,136,0.2)" : "rgba(255,51,102,0.2)"}`,
+                  borderRadius: 10,
+                  padding: 16,
+                }}>
+                  <div style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 11,
+                    color: selected === q.correct ? "#00ff88" : "#ff3366",
+                    marginBottom: 8,
+                  }}>
+                    {selected === q.correct ? "✓ CORRETO!" : "✗ INCORRETO"}
+                  </div>
+                  <p style={{ color: "#9aa8c0", fontSize: 13, lineHeight: 1.7 }}>{q.explanation}</p>
+                </div>
+              )}
+            </div>
+
+            {selected !== null && (
+              <div style={{ textAlign: "right" }}>
+                <button
+                  onClick={handleNext}
+                  style={{
+                    background: "linear-gradient(90deg, #00d4ff, #8b3dff)",
+                    border: "none",
+                    color: "#080b14",
+                    cursor: "pointer",
+                    padding: "12px 28px",
+                    borderRadius: 10,
+                    fontSize: 14,
+                    fontWeight: 700,
+                    fontFamily: "var(--font-display)",
+                    letterSpacing: "0.06em",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  {current < questions.length - 1 ? "PRÓXIMA" : "VER RESULTADO"}
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* FINISHED */}
+        {state === "finished" && (() => {
+          const grade = getCertGrade();
+          return (
+            <div>
+              {/* Results */}
+              <div style={{
+                background: "#0d1220",
+                border: `1px solid ${grade.color}25`,
+                borderRadius: 20,
+                padding: 40,
+                textAlign: "center",
+                marginBottom: 24,
+              }}>
+                <div style={{ fontSize: 64, marginBottom: 16 }}>{grade.emoji}</div>
+                <h3 style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 800, color: "#e8eaf0", marginBottom: 8 }}>
+                  {percentage}% de Acertos
+                </h3>
+                <div style={{
+                  display: "inline-block",
+                  background: `${grade.color}18`,
+                  border: `1px solid ${grade.color}35`,
+                  borderRadius: 8,
+                  padding: "6px 16px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 14,
+                  color: grade.color,
+                  marginBottom: 24,
+                }}>
+                  {grade.label}
+                </div>
+                <div style={{ display: "flex", gap: 16, justifyContent: "center", marginBottom: 32 }}>
+                  {answers.map((a, i) => (
+                    <div key={i} style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      background: a === questions[i].correct ? "rgba(0,255,136,0.15)" : "rgba(255,51,102,0.15)",
+                      border: `2px solid ${a === questions[i].correct ? "#00ff88" : "#ff3366"}`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 11,
+                      fontFamily: "var(--font-mono)",
+                      color: a === questions[i].correct ? "#00ff88" : "#ff3366",
+                    }}>
+                      {i + 1}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  onClick={handleReset}
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    color: "#7a8aaa",
+                    cursor: "pointer",
+                    padding: "10px 24px",
+                    borderRadius: 10,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    fontFamily: "var(--font-body)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  <RotateCcw size={14} />
+                  Tentar Novamente
+                </button>
+              </div>
+
+              {/* Certificate */}
+              {percentage >= 60 && (
+                <div style={{
+                  background: "#0d1220",
+                  border: `2px solid ${grade.color}`,
+                  borderRadius: 20,
+                  padding: 40,
+                  textAlign: "center",
+                  position: "relative",
+                  overflow: "hidden",
+                }}>
+                  {/* Decorative corners */}
+                  <div style={{ position: "absolute", top: 12, left: 12, width: 30, height: 30, borderTop: `2px solid ${grade.color}`, borderLeft: `2px solid ${grade.color}` }} />
+                  <div style={{ position: "absolute", top: 12, right: 12, width: 30, height: 30, borderTop: `2px solid ${grade.color}`, borderRight: `2px solid ${grade.color}` }} />
+                  <div style={{ position: "absolute", bottom: 12, left: 12, width: 30, height: 30, borderBottom: `2px solid ${grade.color}`, borderLeft: `2px solid ${grade.color}` }} />
+                  <div style={{ position: "absolute", bottom: 12, right: 12, width: 30, height: 30, borderBottom: `2px solid ${grade.color}`, borderRight: `2px solid ${grade.color}` }} />
+
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: grade.color, letterSpacing: "0.15em", marginBottom: 8 }}>
+                    RL ACADEMY — CERTIFICADO DE CONCLUSÃO
+                  </div>
+                  <div style={{ fontSize: 32, margin: "12px 0" }}>🎓</div>
+                  <div style={{ fontFamily: "var(--font-display)", fontSize: 13, color: "#7a8aaa", marginBottom: 8 }}>
+                    Este certificado confirma que
+                  </div>
+                  <h3 style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 900, color: "#e8eaf0", letterSpacing: "0.05em", marginBottom: 8 }}>
+                    VOCÊ COMPLETOU O QUIZ
+                  </h3>
+                  <div style={{ fontFamily: "var(--font-display)", fontSize: 15, color: grade.color, marginBottom: 16 }}>
+                    com nota {grade.label}
+                  </div>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#7a8aaa" }}>
+                    {new Date().toLocaleDateString("pt-BR")} • RL Academy • {score}/{questions.length} corretas
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+      </div>
+    </section>
+  );
+}

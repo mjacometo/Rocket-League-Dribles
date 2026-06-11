@@ -1,0 +1,324 @@
+import { useState } from "react";
+import { CheckCircle, Circle, Lock } from "lucide-react";
+
+const ranks = [
+  {
+    id: "bronze-silver",
+    label: "Bronze → Prata",
+    range: "Bronze I — Prata III",
+    color: "#cd7f32",
+    secondColor: "#c0c0c0",
+    icon: "🥉",
+    description: "Foco em mecânicas básicas e compreensão do jogo. Sem mecânicas avançadas — apenas fundamentals.",
+    daily: "30 min treino + 60 min partidas ranqueadas",
+    sessions: [
+      {
+        name: "Semana 1-2: Controle Básico",
+        exercises: [
+          { name: "Dribble em linha reta", duration: "10 min", pack: "Modo livre" },
+          { name: "Toque na parede", duration: "10 min", pack: "Modo livre" },
+          { name: "Powershot básico", duration: "10 min", pack: "A503-E35E" },
+        ],
+      },
+      {
+        name: "Semana 3-4: Boost e Posicionamento",
+        exercises: [
+          { name: "Coleta de boost no campo", duration: "10 min", pack: "Modo livre" },
+          { name: "Retorno defensivo após ataque", duration: "15 min", pack: "Partidas personalizadas" },
+          { name: "Aéreo básico (altura baixa)", duration: "10 min", pack: "Beginner Aerials" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gold-plat",
+    label: "Ouro → Platina",
+    range: "Ouro I — Platina III",
+    color: "#ffd700",
+    secondColor: "#4fc3f7",
+    icon: "🥇",
+    description: "Introdução ao aéreo, half flip e controle de bola mais consistente. Começa a compreender rotações.",
+    daily: "45 min treino + 90 min partidas",
+    sessions: [
+      {
+        name: "Fase 1: Aéreos e Defesa",
+        exercises: [
+          { name: "Fast Aerial treino", duration: "15 min", pack: "Aerial Training Pack" },
+          { name: "Half Flip prática", duration: "10 min", pack: "Modo livre" },
+          { name: "Salvadas aéreas", duration: "15 min", pack: "Goalie Training" },
+        ],
+      },
+      {
+        name: "Fase 2: Rotações",
+        exercises: [
+          { name: "Rotação 3v3 com bots", duration: "20 min", pack: "Partida com bots" },
+          { name: "Shadow defense", duration: "15 min", pack: "Partida personalizada" },
+          { name: "Kickoff variações", duration: "10 min", pack: "Modo livre" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "diamond-champ",
+    label: "Diamante → Champion",
+    range: "Diamante I — Champion III",
+    color: "#29b6f6",
+    secondColor: "#7c4dff",
+    icon: "💎",
+    description: "Aéreos avançados, dribble de chão, flicks e rotações precisas. Análise de replays obrigatória.",
+    daily: "60 min treino + 90 min partidas + 30 min análise",
+    sessions: [
+      {
+        name: "Fase 1: Mecânicas Avançadas",
+        exercises: [
+          { name: "Air Dribble introdução", duration: "20 min", pack: "Air Dribble Pack" },
+          { name: "Ground Dribble + Flicks", duration: "20 min", pack: "Dribbling Drills" },
+          { name: "Ceiling Shot básico", duration: "15 min", pack: "Modo livre" },
+        ],
+      },
+      {
+        name: "Fase 2: Consciência de Jogo",
+        exercises: [
+          { name: "Análise de replay próprio", duration: "30 min", pack: "Replay analysis" },
+          { name: "Rotações 2v2 focadas", duration: "20 min", pack: "Partidas ranqueadas" },
+          { name: "Boost starvation", duration: "15 min", pack: "Partida personalizada" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gc-ssl",
+    label: "GC → SSL",
+    range: "Grand Champion — Supersonic Legend",
+    color: "#ff6b00",
+    secondColor: "#00d4ff",
+    icon: "👑",
+    description: "Domínio completo de todas as mecânicas. Foco em leitura de jogo, consistência e mecânicas de topo.",
+    daily: "90 min treino técnico + análise de jogos pro",
+    sessions: [
+      {
+        name: "Elite: Mecânicas de Pro",
+        exercises: [
+          { name: "Flip Reset treinamento", duration: "30 min", pack: "Flip Reset Practice" },
+          { name: "Double Tap execução", duration: "20 min", pack: "Modo livre" },
+          { name: "Psycho Air Dribble", duration: "20 min", pack: "Modo livre" },
+        ],
+      },
+      {
+        name: "Elite: Mentalidade",
+        exercises: [
+          { name: "Análise de replay de SSL", duration: "30 min", pack: "YouTube/Tracker" },
+          { name: "Scrim com jogadores GC+", duration: "60 min", pack: "Discord de treino" },
+          { name: "Revisão de mecânica específica", duration: "30 min", pack: "Variável" },
+        ],
+      },
+    ],
+  },
+];
+
+export function Training() {
+  const [activeRank, setActiveRank] = useState(0);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+
+  const toggleCheck = (key: string) => {
+    const next = new Set(checked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setChecked(next);
+  };
+
+  const rank = ranks[activeRank];
+
+  return (
+    <section id="training" style={{ padding: "100px 0", background: "#0a0f1e" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 24px" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 64 }}>
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "#00ff88", letterSpacing: "0.15em", display: "block", marginBottom: 12 }}>
+            07 — TREINAMENTO
+          </span>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 800, color: "#e8eaf0", letterSpacing: "-0.02em", marginBottom: 16 }}>
+            PLANO DE TREINO
+          </h2>
+          <p style={{ color: "#7a8aaa", fontSize: 16, maxWidth: 500, margin: "0 auto" }}>
+            Treinos estruturados para cada faixa de ranking, do Bronze ao Supersonic Legend.
+          </p>
+        </div>
+
+        {/* Rank selector */}
+        <div style={{ display: "flex", gap: 12, justifyContent: "center", marginBottom: 48, flexWrap: "wrap" }}>
+          {ranks.map((r, i) => (
+            <button
+              key={r.id}
+              onClick={() => setActiveRank(i)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                background: activeRank === i ? `${r.color}18` : "rgba(255,255,255,0.03)",
+                border: `2px solid ${activeRank === i ? r.color : "rgba(255,255,255,0.08)"}`,
+                color: activeRank === i ? r.color : "#7a8aaa",
+                borderRadius: 12,
+                padding: "10px 20px",
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "var(--font-display)",
+                letterSpacing: "0.04em",
+                transition: "all 0.2s",
+              }}
+            >
+              <span>{r.icon}</span>
+              <span>{r.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Content */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 2fr",
+          gap: 32,
+          alignItems: "start",
+        }}
+          className="rl-grid-cols-1"
+        >
+          {/* Info panel */}
+          <div>
+            <div style={{
+              background: "#0d1220",
+              border: `1px solid ${rank.color}25`,
+              borderRadius: 16,
+              padding: 28,
+              marginBottom: 16,
+            }}>
+              <div style={{ fontSize: 48, marginBottom: 12 }}>{rank.icon}</div>
+              <h3 style={{
+                fontFamily: "var(--font-display)",
+                fontSize: 20,
+                fontWeight: 800,
+                color: "#e8eaf0",
+                letterSpacing: "0.03em",
+                marginBottom: 8,
+              }}>
+                {rank.label}
+              </h3>
+              <div style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 11,
+                color: rank.color,
+                marginBottom: 16,
+              }}>
+                {rank.range}
+              </div>
+              <p style={{ color: "#7a8aaa", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+                {rank.description}
+              </p>
+
+              <div style={{
+                background: `${rank.color}08`,
+                border: `1px solid ${rank.color}20`,
+                borderRadius: 10,
+                padding: 14,
+              }}>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: rank.color, marginBottom: 6 }}>
+                  CARGA DIÁRIA RECOMENDADA
+                </div>
+                <div style={{ color: "#e8eaf0", fontSize: 13 }}>{rank.daily}</div>
+              </div>
+            </div>
+
+            {/* Progress */}
+            {(() => {
+              const total = rank.sessions.reduce((acc, s) => acc + s.exercises.length, 0);
+              const done = rank.sessions.reduce((acc, s, si) =>
+                acc + s.exercises.filter((_, ei) => checked.has(`${rank.id}-${si}-${ei}`)).length, 0);
+              const pct = Math.round((done / total) * 100);
+              return (
+                <div style={{
+                  background: "#0d1220",
+                  border: "1px solid rgba(255,255,255,0.06)",
+                  borderRadius: 12,
+                  padding: 20,
+                }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#7a8aaa" }}>PROGRESSO DO PLANO</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: rank.color }}>{pct}%</span>
+                  </div>
+                  <div style={{ background: "#1a2035", borderRadius: 4, height: 6, overflow: "hidden" }}>
+                    <div style={{ width: `${pct}%`, height: "100%", background: `linear-gradient(90deg, ${rank.color}, ${rank.secondColor})`, borderRadius: 4, transition: "width 0.4s" }} />
+                  </div>
+                  <div style={{ fontSize: 12, color: "#7a8aaa", marginTop: 8 }}>{done}/{total} exercícios concluídos</div>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Sessions */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {rank.sessions.map((session, si) => (
+              <div key={si} style={{
+                background: "#0d1220",
+                border: "1px solid rgba(255,255,255,0.06)",
+                borderRadius: 16,
+                overflow: "hidden",
+              }}>
+                <div style={{
+                  padding: "16px 24px",
+                  borderBottom: "1px solid rgba(255,255,255,0.06)",
+                  background: `${rank.color}08`,
+                }}>
+                  <h4 style={{ fontFamily: "var(--font-display)", fontSize: 14, fontWeight: 700, color: "#e8eaf0", letterSpacing: "0.04em" }}>
+                    {session.name}
+                  </h4>
+                </div>
+                <div style={{ padding: "8px 0" }}>
+                  {session.exercises.map((ex, ei) => {
+                    const key = `${rank.id}-${si}-${ei}`;
+                    const done = checked.has(key);
+                    return (
+                      <div
+                        key={ei}
+                        onClick={() => toggleCheck(key)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 14,
+                          padding: "14px 24px",
+                          cursor: "pointer",
+                          transition: "background 0.15s",
+                          borderBottom: ei < session.exercises.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
+                          background: done ? `${rank.color}06` : "transparent",
+                        }}
+                        onMouseEnter={(e) => { if (!done) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.02)"; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = done ? `${rank.color}06` : "transparent"; }}
+                      >
+                        {done
+                          ? <CheckCircle size={18} color={rank.color} />
+                          : <Circle size={18} color="#3a4a6a" />}
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 14, color: done ? "#7a8aaa" : "#e8eaf0", textDecoration: done ? "line-through" : "none", fontWeight: 500, marginBottom: 3 }}>
+                            {ex.name}
+                          </div>
+                          <div style={{ fontSize: 12, color: "#7a8aaa" }}>
+                            {ex.duration} • <span style={{ fontFamily: "var(--font-mono)" }}>{ex.pack}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 900px) {
+          .rl-grid-cols-1 { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </section>
+  );
+}
